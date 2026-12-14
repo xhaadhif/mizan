@@ -1,0 +1,37 @@
+# Personal data (SQLite DB, backups, browser profiles) - never commit
+data/
+
+# Build outputs (rebuild with pc/build_desktop.ps1, android/build_apk.ps1, Create-Shareable-Zip.ps1)
+Mizan.exe
+*.apk
+*.idsig
+*.zip
+android/build/
+pc/runtime/
+pc/webview2_pkg/
+# ...except the ready-to-download copies in downloads/ (made by Create-Shareable-Zip.ps1)
+!downloads/*.apk
+!downloads/*.zip
+
+# Signing keys & local machine config
+*.jks
+*.keystore
+android/keystore.local.txt
+android/sdk.local.txt
+
+# Python
+__pycache__/
+*.pyc
+
+# Test artefacts
+tests/results.txt
+tests/.profiles/
+
+# Editor / OS clutter & local backups
+*.bak
+*.tmp
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

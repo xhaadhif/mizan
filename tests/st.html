@@ -1,0 +1,73 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>
+<script>
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+(async () => {
+  const R = [];
+  const check = (n, c, d) => R.push([n, !!c, c ? '' : JSON.stringify(d)]);
+  let html = await (await fetch('/index.html', { cache: 'no-store' })).text();
+  html = html.replace('<head>', '<head><base href="/">');
+  const f = document.createElement('iframe'); f.style.width = '1200px'; f.style.height = '800px';
+  document.body.appendChild(f); f.srcdoc = html;
+  await new Promise(r => f.addEventListener('load', r, { once: true }));
+  await sleep(2500);
+  const W = f.contentWindow, S = W.MizanStore;
+  const recs = () => S.getAllRecords();
+  const has = id => recs().some(r => r.id === id && !r.deleted);
+
+  // a) fresh install: no monolithic record, per-key writes
+  check('fresh install has no settings:main', !has('settings:main'), recs().filter(r => r.id.startsWith('setting')).map(r => r.id));
+  const before = recs().length;
+  S.updateSettings({ themePreset: 'liquid-glass', accent: S.getSettings().accent });
+  check('only changed key written', has('setting:themePreset') && !has('setting:accent') && recs().length === before + 1, recs().length - before);
+  check('getSettings reflects write', S.getSettings().themePreset === 'liquid-glass');
+
+  // b) per-key merge: remote edit of a different key does not clobber local
+  await S.mergeRemoteRecords([{ id: 'setting:accent', type: 'setting', data: { k: 'accent', v: '#123456' }, updatedAt: S.nowTs() + 1000, deleted: false }]);
+  const s1 = S.getSettings();
+  check('remote accent + local theme both kept', s1.accent === '#123456' && s1.themePreset === 'liquid-glass', [s1.accent, s1.themePreset]);
+
+  // c) newer legacy settings:main (old device / old backup restore) is honoured, then newer per-key edit wins
+  await S.mergeRemoteRecords([{ id: 'settings:main', type: 'settings', data: { accent: '#abcdef', themePreset: 'crimson-minimal', density: 'compact' }, updatedAt: S.nowTs() + 5000, deleted: false }]);
+  const s2 = S.getSettings();
+  check('newer legacy record applies', s2.accent === '#abcdef' && s2.themePreset === 'crimson-minimal' && s2.density === 'compact', [s2.accent, s2.themePreset]);
+  await sleep(10);
+  // nowTs may be behind the +5000 legacy ts; put() uses max(now, prev+1) per key, so bump time artificially
+  S.setClockOffset(10000);
+  S.updateSettings({ accent: '#000000' });
+  const s3 = S.getSettings();
+  check('newer per-key edit beats legacy', s3.accent === '#000000' && s3.themePreset === 'crimson-minimal', [s3.accent, s3.themePreset]);
+  S.setClockOffset(0);
+
+  // d) backupConfig stays device-local; password never in synced records
+  S.updateSettings({ backupConfig: Object.assign({}, S.getSettings().backupConfig, { cloudProvider: 'webdav', webdavPass: 'sup3rsecret' }) });
+  check('backupConfig not a synced record', !has('setting:backupConfig'));
+  check('password not in any record', !JSON.stringify(recs()).includes('sup3rsecret'));
+  check('password still usable locally', S.getSettings().backupConfig.webdavPass === 'sup3rsecret');
+
+  // e) undo restores previous value
+  await sleep(300);
+  S.updateSettings({ density: 'airy' });
+  await sleep(300);
+  S.undo();
+  check('undo restores setting', S.getSettings().density === 'compact', S.getSettings().density);
+
+  // f) migration from legacy monolithic record (pre-update data)
+  W.localStorage.removeItem('mizan_local_settings');
+  await S.mergeRemoteRecords([{ id: 'settings:main', type: 'settings', data: { userName: 'Legacy', glowLevel: 'vivid', backupConfig: { cloudProvider: 'webdav', webdavPass: 'oldpass' } }, updatedAt: S.nowTs() + 20000, deleted: false }]);
+  S.setDeviceMeta({ settingsSplitV1: false });
+  await S.init();
+  const legacy = recs().find(r => r.id === 'settings:main');
+  check('migration wrote per-key records', has('setting:userName') && has('setting:glowLevel'));
+  check('migration scrubbed password from synced legacy record', legacy && !JSON.stringify(legacy).includes('oldpass'), legacy);
+  check('migration moved backupConfig local', JSON.parse(W.localStorage.getItem('mizan_local_settings') || '{}').backupConfig?.webdavPass === 'oldpass');
+  check('migrated values readable', S.getSettings().userName === 'Legacy' && S.getSettings().glowLevel === 'vivid');
+  check('migration flag set', S.getDeviceMeta().settingsSplitV1 === true);
+
+  // g) clock offset persists in device meta
+  S.setClockOffset(120000);
+  check('clock offset stored', S.getDeviceMeta().clockOffset === 120000 && Math.abs(S.nowTs() - Date.now() - 120000) < 50);
+  S.setClockOffset(0);
+
+  await fetch('/__probe', { method: 'POST', body: JSON.stringify({ storageTests: R.map(([n, ok, d]) => (ok ? 'PASS ' : 'FAIL ') + n + (d ? ' -> ' + d : '')) }) });
+})().catch(e => fetch('/__probe', { method: 'POST', body: JSON.stringify({ harnessError: String(e.stack || e) }) }));
+</script></body></html>

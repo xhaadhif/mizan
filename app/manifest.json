@@ -1,0 +1,18 @@
+{
+  "name": "Mīzān (مِيزَان) — Sunni Shāfiʿī Daily Deeds & Sanctuary",
+  "short_name": "Mīzān",
+  "version": "1.1.0",
+  "description": "Offline-first Sunni Shāfiʿī prayer, Masjid TV display, quantified deeds, habits, Hilāl & Qiblah, and evening Muḥāsabah sanctuary.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09080B",
+  "theme_color": "#09080B",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

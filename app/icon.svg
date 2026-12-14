@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="crestBg" cx="50%" cy="22%" r="78%">
+      <stop offset="0%" stop-color="#281018"/>
+      <stop offset="58%" stop-color="#110B10"/>
+      <stop offset="100%" stop-color="#08070B"/>
+    </radialGradient>
+    <linearGradient id="crimsonGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F26882"/>
+      <stop offset="50%" stop-color="#C82846"/>
+      <stop offset="100%" stop-color="#8C152D"/>
+    </linearGradient>
+    <linearGradient id="scaleGold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F7E1B5"/>
+      <stop offset="100%" stop-color="#CFA052"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="30" fill="url(#crestBg)"/>
+  <rect x="4" y="4" width="120" height="120" rx="26" fill="none" stroke="url(#crimsonGold)" stroke-opacity="0.5" stroke-width="2.2"/>
+  <!-- Rub al-Hizb 8-point illuminated geometric crest -->
+  <g transform="translate(64 64)" fill="none" stroke="url(#crimsonGold)" stroke-width="2.6" stroke-linejoin="round" opacity="0.9">
+    <rect x="-33" y="-33" width="66" height="66" rx="7"/>
+    <rect x="-33" y="-33" width="66" height="66" rx="7" transform="rotate(45)"/>
+  </g>
+  <!-- Illuminated Mizan (Scale of Balance) + Hilal Star centerpiece -->
+  <g fill="none" stroke="url(#scaleGold)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M64 36v52"/>
+    <path d="M51 88h26"/>
+    <path d="M40 50h48"/>
+    <path d="M40 50l-7.5 18a9 9 0 0 0 15 0L40 50z" fill="#CFA052" fill-opacity="0.18"/>
+    <path d="M88 50l-7.5 18a9 9 0 0 0 15 0L88 50z" fill="#CFA052" fill-opacity="0.18"/>
+  </g>
+  <!-- Top Crescent Crown -->
+  <path d="M67.2 26.5a5.2 5.2 0 1 0 0 9.6 4.2 4.2 0 1 1 0-9.6z" fill="#F7E1B5"/>
+  <circle cx="64" cy="50" r="3.4" fill="#F7E1B5"/>
+</svg>
