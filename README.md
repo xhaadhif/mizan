@@ -133,4 +133,3 @@ Your personal data lives in `data/` (SQLite) on desktop and in the WebView's sto
 
 ## Attribution
 - Official ACJU Sri Lanka prayer timetables sourced from the MIT-licensed [`thani-sh/prayer-time-lk`](https://github.com/thani-sh/prayer-time-lk) dataset.
-- Built with love, privacy, and sincere duʿāʾ for the Ummah of Prophet Muhammad ﷺ.
